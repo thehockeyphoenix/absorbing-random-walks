@@ -7,6 +7,7 @@ A Python simulation project studying 2D absorbing random walks on square grids. 
 - `grid_scaling.py`: Runs 5,000 trials across grid sizes from 3x3 to 15x15 to see how average hitting time grows with grid area.
 - `trap_placement.py`: Sweeps all 23 valid positions for Trap 2 on a 5x5 grid (10,000 trials each) while keeping Trap 1 fixed at `(0, 0)`.
 - `biased_walk.py`: Tests directional drift on a 5x5 grid by weighting down and right moves higher than up and left moves over 5,000 trials.
+- `exact_solver.py`: Computes exact expected steps and absorption probabilities by iteratively averaging neighbor values from first principles.
 
 ## How to Run
 ```bash
@@ -14,6 +15,7 @@ python random_walk.py
 python grid_scaling.py
 python trap_placement.py
 python biased_walk.py
+python exact_solver.py
 ```
 
 ## Experiment 1: Grid Scaling Results
@@ -63,5 +65,30 @@ Starting from `(2, 2)` with traps at `(0, 0)` and `(4, 4)`, down and right moves
 ### Observation
 Giving down and right moves a 2:1 weight cuts the average hitting time almost in half (31.42 down to 15.92 steps) and pushes absorption at `(4, 4)` from 50.6% to 96.7%. Because reaching `(0, 0)` requires multiple consecutive steps against the drift, even a moderate per-step bias makes it rare for the walker to reach the opposite corner.
 
+## Exact vs. Simulated Verification
+To check the accuracy of the Monte Carlo simulations, `exact_solver.py` solves for the expected steps directly from first-step conditioning. For any non-trap square, the expected steps to reach a trap equals 1 plus the weighted average of its valid neighbors. Updating every cell repeatedly until the change drops below `1e-9` gives the exact values below.
+
+### Grid Scaling Check
+| Grid Size | Exact Steps | Simulated Steps | Relative Error |
+| :--- | :--- | :--- | :--- |
+| 3x3 | 6.00 | 5.97 | 0.5% |
+| 5x5 | 31.47 | 31.42 | 0.2% |
+| 7x7 | 82.71 | 79.98 | 3.3% |
+| 9x9 | 163.56 | 162.11 | 0.9% |
+| 11x11 | 276.77 | 279.62 | 1.0% |
+| 13x13 | 424.51 | 415.58 | 2.1% |
+| 15x15 | 608.56 | 606.94 | 0.3% |
+
+### Biased Walk Check (5x5 Grid)
+| Down/Right Weight | Exact Result | Simulated Result |
+| :--- | :--- | :--- |
+| 1 | 31.47s (50.0%) | 31.42s (50.6%) |
+| 2 | 15.68s (96.8%) | 15.92s (96.7%) |
+| 3 | 10.07s (99.5%) | 10.04s (99.3%) |
+| 4 | 8.00s (99.8%) | 7.90s (99.9%) |
+
+### Observation
+Across all grid sizes and bias weights, the 5,000-trial Monte Carlo simulations stay within 0.2% to 3.3% of the exact iterative values. This confirms that the simulation code and boundary handling are working as intended.
+
 ## Next Steps
-- Verify Monte Carlo results against an exact first-principles iterative solver (`exact_solver.py`).
+- Plot the results with `matplotlib` (`plot_results.py`).
