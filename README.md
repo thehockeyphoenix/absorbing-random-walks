@@ -8,6 +8,7 @@ A Python simulation project studying 2D absorbing random walks on square grids. 
 - `trap_placement.py`: Sweeps all 23 valid positions for Trap 2 on a 5x5 grid (10,000 trials each) while keeping Trap 1 fixed at `(0, 0)`.
 - `biased_walk.py`: Tests directional drift on a 5x5 grid by weighting down and right moves higher than up and left moves over 5,000 trials.
 - `exact_solver.py`: Computes exact expected steps and absorption probabilities by iteratively averaging neighbor values from first principles.
+- `plot_results.py`: Generates PNG charts (`grid_scaling.png`, `trap_heatmap.png`, and `biased_walk.png`) from the recorded simulation and exact solver data using `matplotlib`.
 
 ## How to Run
 ```bash
@@ -16,6 +17,7 @@ python grid_scaling.py
 python trap_placement.py
 python biased_walk.py
 python exact_solver.py
+python plot_results.py
 ```
 
 ## Experiment 1: Grid Scaling Results
@@ -91,4 +93,4 @@ To check the accuracy of the Monte Carlo simulations, `exact_solver.py` solves f
 Across all grid sizes and bias weights, the 5,000-trial Monte Carlo simulations stay within 0.2% to 3.3% of the exact iterative values. This confirms that the simulation code and boundary handling are working as intended.
 
 ## Next Steps
-- Plot the results with `matplotlib` (`plot_results.py`).
+- Write a short PDF report summarizing all three experiments, the exact verification, and the generated charts.
