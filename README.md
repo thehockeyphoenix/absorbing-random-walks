@@ -8,6 +8,7 @@ A Python simulation project studying 2D absorbing random walks on square grids. 
 - `trap_placement.py`: Sweeps all 23 valid positions for Trap 2 on a 5x5 grid (10,000 trials each) while keeping Trap 1 fixed at `(0, 0)`.
 - `biased_walk.py`: Tests directional drift on a 5x5 grid by weighting down and right moves higher than up and left moves over 5,000 trials.
 - `exact_solver.py`: Computes exact expected steps and absorption probabilities by iteratively averaging neighbor values from first principles.
+- `trap_scaling.py`: Runs the exact iterative solver across all valid Trap 2 positions on 5x5, 7x7, and 9x9 grids to test which 5x5 trap placement patterns hold at larger sizes.
 - `plot_results.py`: Generates PNG charts (`grid_scaling.png`, `trap_heatmap.png`, and `biased_walk.png`) from the recorded simulation and exact solver data using `matplotlib`.
 
 ## How to Run
@@ -17,6 +18,7 @@ python grid_scaling.py
 python trap_placement.py
 python biased_walk.py
 python exact_solver.py
+python trap_scaling.py
 python plot_results.py
 ```
 
@@ -92,5 +94,17 @@ To check the accuracy of the Monte Carlo simulations, `exact_solver.py` solves f
 ### Observation
 Across all grid sizes and bias weights, the 5,000-trial Monte Carlo simulations stay within 0.2% to 3.3% of the exact iterative values. This confirms that the simulation code and boundary handling are working as intended.
 
+## Trap Placement Scale Check (5x5 vs 7x7 vs 9x9)
+To check whether the Experiment 2 findings hold on larger grids, `trap_scaling.py` runs the exact iterative solver over every valid Trap 2 position on 5x5, 7x7, and 9x9 grids with Trap 1 fixed at `(0, 0)` and the walker starting at `(n // 2, n // 2)`. Symmetric diagonal pairs (such as `(2, 3)` and `(3, 2)`) give identical exact values.
+
+| Grid Size | Fastest Position (Min Steps) | Slowest Position (Max Steps) | Max Capture Share Position | Cell `(1, 1)` Share |
+| :--- | :--- | :--- | :--- | :--- |
+| 5x5 | `(2, 3)` : 14.05s (75.6%) | `(0, 1)` : 46.29s (71.5%) | `(1, 1)` : 83.1% (29.39s) | 83.1% (29.39s) |
+| 7x7 | `(3, 4)` : 29.62s (80.7%) | `(0, 1)` : 130.78s (71.6%) | `(2, 3)` : 85.7% (36.38s) | 81.3% (96.50s) |
+| 9x9 | `(4, 5)` : 51.28s (83.4%) | `(0, 1)` : 268.31s (71.7%) | `(3, 4)` : 87.1% (59.97s) | 80.9% (209.80s) |
+
+### Observation
+Testing larger grids reveals that the `(1, 1)` max-capture result from Experiment 2 is specific to the 5x5 grid. On 5x5, `(1, 1)` sits close to both `(0, 0)` and the center `(2, 2)`. On 7x7 and 9x9 grids, those two roles separate, and placing Trap 2 directly next to the start on the side facing `(0, 0)` (at `(mid - 1, mid)`) beats `(1, 1)` in capture share (85.7% vs 81.3% on 7x7, and 87.1% vs 80.9% on 9x9). Three patterns hold across all tested sizes: the 1-step neighbor away from Trap 1 is always fastest, placing Trap 2 next to `(0, 0)` at `(0, 1)` is always slowest, and all three remaining corners keep an exact 50.0% capture split.
+
 ## Next Steps
-- Write a short PDF report summarizing all three experiments, the exact verification, and the generated charts.
+- Write a short PDF report summarizing all three experiments, the exact verification, the scale check, and the generated charts.
