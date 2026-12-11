@@ -9,7 +9,8 @@ A Python simulation project studying 2D absorbing random walks on square grids. 
 - `biased_walk.py`: Tests directional drift on a 5x5 grid by weighting down and right moves higher than up and left moves over 5,000 trials.
 - `exact_solver.py`: Computes exact expected steps and absorption probabilities by iteratively averaging neighbor values from first principles.
 - `trap_scaling.py`: Runs the exact iterative solver across all valid Trap 2 positions on 5x5, 7x7, and 9x9 grids to test which 5x5 trap placement patterns hold at larger sizes.
-- `plot_results.py`: Generates PNG charts (`grid_scaling.png`, `trap_heatmap.png`, and `biased_walk.png`) from the recorded simulation and exact solver data using `matplotlib`.
+- `plot_results.py`: Generates PNG charts (`grid_scaling.png`, `trap_heatmap.png`, and `biased_walk.png`) from the recorded simulation and exact solver data using `matplotlib
+- `report.pdf`: Summary report covering all three experiments, exact verification, trap placement scale checks, and generated charts.`.
 
 ## How to Run
 ```bash
@@ -105,6 +106,3 @@ To check whether the Experiment 2 findings hold on larger grids, `trap_scaling.p
 
 ### Observation
 Testing larger grids reveals that the `(1, 1)` max-capture result from Experiment 2 is specific to the 5x5 grid. On 5x5, `(1, 1)` sits close to both `(0, 0)` and the center `(2, 2)`. On 7x7 and 9x9 grids, those two roles separate, and placing Trap 2 directly next to the start on the side facing `(0, 0)` (at `(mid - 1, mid)`) beats `(1, 1)` in capture share (85.7% vs 81.3% on 7x7, and 87.1% vs 80.9% on 9x9). Three patterns hold across all tested sizes: the 1-step neighbor away from Trap 1 is always fastest, placing Trap 2 next to `(0, 0)` at `(0, 1)` is always slowest, and all three remaining corners keep an exact 50.0% capture split.
-
-## Next Steps
-- Write a short PDF report summarizing all three experiments, the exact verification, the scale check, and the generated charts.
