@@ -9,8 +9,8 @@ A Python simulation project studying 2D absorbing random walks on square grids. 
 - `biased_walk.py`: Tests directional drift on a 5x5 grid by weighting down and right moves higher than up and left moves over 5,000 trials.
 - `exact_solver.py`: Computes exact expected steps and absorption probabilities by iteratively averaging neighbor values from first principles.
 - `trap_scaling.py`: Runs the exact iterative solver across all valid Trap 2 positions on 5x5, 7x7, and 9x9 grids to test which 5x5 trap placement patterns hold at larger sizes.
-- `plot_results.py`: Generates PNG charts (`grid_scaling.png`, `trap_heatmap.png`, and `biased_walk.png`) from the recorded simulation and exact solver data using `matplotlib
-- `report.pdf`: Summary report covering all three experiments, exact verification, trap placement scale checks, and generated charts.`.
+- `plot_results.py`: Generates PNG charts (`grid_scaling.png`, `trap_heatmap.png`, and `biased_walk.png`) from the recorded simulation and exact solver data using `matplotlib`.
+- `report.pdf`: Summary report covering all three experiments, exact verification, trap placement scale checks, and generated charts.
 
 ## How to Run
 ```bash
@@ -70,8 +70,8 @@ Starting from `(2, 2)` with traps at `(0, 0)` and `(4, 4)`, down and right moves
 ### Observation
 Giving down and right moves a 2:1 weight cuts the average hitting time almost in half (31.42 down to 15.92 steps) and pushes absorption at `(4, 4)` from 50.6% to 96.7%. Because reaching `(0, 0)` requires multiple consecutive steps against the drift, even a moderate per-step bias makes it rare for the walker to reach the opposite corner.
 
-## Exact vs. Simulated Verification
-To check the accuracy of the Monte Carlo simulations, `exact_solver.py` solves for the expected steps directly from first-step conditioning. For any non-trap square, the expected steps to reach a trap equals 1 plus the weighted average of its valid neighbors. Updating every cell repeatedly until the change drops below `1e-9` gives the exact values below.
+## Exact vs Simulated Verification
+`exact_solver.py` computes exact hitting times and trap absorption probabilities from first-step conditioning. For any non-trap square, the expected steps to reach a trap equals 1 plus the weighted average of its valid neighbors. Updating every cell repeatedly until the change drops below `1e-9` gives the exact values below.
 
 ### Grid Scaling Check
 | Grid Size | Exact Steps | Simulated Steps | Relative Error |
@@ -85,12 +85,12 @@ To check the accuracy of the Monte Carlo simulations, `exact_solver.py` solves f
 | 15x15 | 608.56 | 606.94 | 0.3% |
 
 ### Biased Walk Check (5x5 Grid)
-| Down/Right Weight | Exact Result | Simulated Result |
+| Down/Right Weight | Exact Steps (Trap `(4, 4)` %) | Simulated Steps (Trap `(4, 4)` %) |
 | :--- | :--- | :--- |
-| 1 | 31.47s (50.0%) | 31.42s (50.6%) |
-| 2 | 15.68s (96.8%) | 15.92s (96.7%) |
-| 3 | 10.07s (99.5%) | 10.04s (99.3%) |
-| 4 | 8.00s (99.8%) | 7.90s (99.9%) |
+| 1 (Unbiased) | 31.47 (50.0%) | 31.42 (50.6%) |
+| 2 | 15.68 (96.8%) | 15.92 (96.7%) |
+| 3 | 10.07 (99.5%) | 10.04 (99.3%) |
+| 4 | 8.00 (99.8%) | 7.90 (99.9%) |
 
 ### Observation
 Across all grid sizes and bias weights, the 5,000-trial Monte Carlo simulations stay within 0.2% to 3.3% of the exact iterative values. This confirms that the simulation code and boundary handling are working as intended.
@@ -100,9 +100,9 @@ To check whether the Experiment 2 findings hold on larger grids, `trap_scaling.p
 
 | Grid Size | Fastest Position (Min Steps) | Slowest Position (Max Steps) | Max Capture Share Position | Cell `(1, 1)` Share |
 | :--- | :--- | :--- | :--- | :--- |
-| 5x5 | `(2, 3)` : 14.05s (75.6%) | `(0, 1)` : 46.29s (71.5%) | `(1, 1)` : 83.1% (29.39s) | 83.1% (29.39s) |
-| 7x7 | `(3, 4)` : 29.62s (80.7%) | `(0, 1)` : 130.78s (71.6%) | `(2, 3)` : 85.7% (36.38s) | 81.3% (96.50s) |
-| 9x9 | `(4, 5)` : 51.28s (83.4%) | `(0, 1)` : 268.31s (71.7%) | `(3, 4)` : 87.1% (59.97s) | 80.9% (209.80s) |
+| 5x5 | `(2, 3)`: 14.05s (75.6%) | `(0, 1)`: 46.29s (71.5%) | `(1, 1)`: 83.1% (29.39s) | 83.1% (29.39s) |
+| 7x7 | `(3, 4)`: 29.62s (80.7%) | `(0, 1)`: 130.78s (71.6%) | `(2, 3)`: 85.7% (36.38s) | 81.3% (96.50s) |
+| 9x9 | `(4, 5)`: 51.28s (83.4%) | `(0, 1)`: 268.31s (71.7%) | `(3, 4)`: 87.1% (59.97s) | 80.9% (209.80s) |
 
 ### Observation
 Testing larger grids reveals that the `(1, 1)` max-capture result from Experiment 2 is specific to the 5x5 grid. On 5x5, `(1, 1)` sits close to both `(0, 0)` and the center `(2, 2)`. On 7x7 and 9x9 grids, those two roles separate, and placing Trap 2 directly next to the start on the side facing `(0, 0)` (at `(mid - 1, mid)`) beats `(1, 1)` in capture share (85.7% vs 81.3% on 7x7, and 87.1% vs 80.9% on 9x9). Three patterns hold across all tested sizes: the 1-step neighbor away from Trap 1 is always fastest, placing Trap 2 next to `(0, 0)` at `(0, 1)` is always slowest, and all three remaining corners keep an exact 50.0% capture split.
