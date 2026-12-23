@@ -31,14 +31,16 @@ def solve_grid(n, traps, weight_rd=1, tol=1e-9):
             break
 
     mid = n // 2
-    return round(E[mid][mid], 2), round(P[mid][mid] * 100, 1)
+    return E[mid][mid], P[mid][mid] * 100.0
 
-print("Grid Scaling (Exact):")
-for n in [3, 5, 7, 9, 11, 13, 15]:
-    steps, _ = solve_grid(n, [(0, 0), (n - 1, n - 1)])
-    print(f"{n}x{n}: {steps} steps")
 
-print("\nBiased Walk 5x5 (Exact):")
-for w in [1, 2, 3, 4]:
-    steps, pct = solve_grid(5, [(0, 0), (4, 4)], weight_rd=w)
-    print(f"Weight {w}: {steps} steps, hits (4, 4) = {pct}%")
+if __name__ == "__main__":
+    print("Grid Scaling (Exact):")
+    for n in [3, 5, 7, 9, 11, 13, 15]:
+        steps, _ = solve_grid(n, [(0, 0), (n - 1, n - 1)])
+        print(f"{n}x{n}: {steps:.2f} steps")
+
+    print("\nBiased Walk 5x5 (Exact):")
+    for w in [1, 2, 3, 4]:
+        steps, pct = solve_grid(5, [(0, 0), (4, 4)], weight_rd=w)
+        print(f"Weight {w}: {steps:.2f} steps, hits (4, 4) = {pct:.1f}%")
