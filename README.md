@@ -55,7 +55,6 @@ Starting from the center `(2, 2)`, Trap 1 stays fixed at `(0, 0)` while Trap 2 i
 2. **Corner 50/50 split vs. coverage:** Placing Trap 2 in any of the other three corners (`(0, 4)`, `(4, 0)`, or `(4, 4)`) keeps the capture split right around 50% because all four corners are 4 grid steps from the center. However, opposite corners `(4, 4)` finish faster (31.58 steps) than adjacent corners `(0, 4)` or `(4, 0)` (~36.0 steps) because opposite corners cover both sides of the grid.
 3. **Shielding vs. speed:** Both `(1, 2)` and `(2, 3)` are 1 step from the center. Placing Trap 2 at `(2, 3)` gives the fastest overall absorption on the grid (14.04 steps, 76.2% hits). Placing it at `(1, 2)` increases Trap 2's share to 82.6% because it sits between the center and `(0, 0)` and intercepts walkers heading toward Trap 1, but average steps jump to 18.73 because the bottom-right region is left open.
 4. **The `(1, 1)` chokepoint:** Even though `(1, 1)` is 2 steps from the center, it achieves the highest capture share on the grid (83.3%). To reach `(0, 0)`, a walker must pass through `(0, 1)` or `(1, 0)`, and `(1, 1)` sits directly next to both of those entry cells.
-5. **Slowest setup:** Clustering both traps in the same corner (`(0, 0)` and `(0, 1)`) produces the longest walks (~45.7 steps), since the rest of the 5x5 grid has no trap at all.
 
 ## Experiment 3: Directional Bias (5x5 Grid)
 Starting from `(2, 2)` with traps at `(0, 0)` and `(4, 4)`, down and right moves are given higher selection weights than up and left moves (weight 1) over 5,000 trials:
@@ -95,14 +94,33 @@ Giving down and right moves a 2:1 weight cuts the average hitting time almost in
 ### Observation
 Across all grid sizes and bias weights, the 5,000-trial Monte Carlo simulations stay within 0.2% to 3.3% of the exact iterative values. This confirms that the simulation code and boundary handling are working as intended.
 
-## Trap Placement Scale Check (5x5 vs 7x7 vs 9x9)
-To check whether the Experiment 2 findings hold on larger grids, `trap_scaling.py` runs the exact iterative solver over every valid Trap 2 position on 5x5, 7x7, and 9x9 grids with Trap 1 fixed at `(0, 0)` and the walker starting at `(n // 2, n // 2)`. Symmetric diagonal pairs (such as `(2, 3)` and `(3, 2)`) give identical exact values.
+## Trap Placement Scale Check (5x5 to 15x15)
+
+To check whether the Experiment 2 findings hold on larger grids, `trap_scaling.py` runs the exact iterative solver over every unique Trap 2 position (using diagonal symmetry) on 5x5 through 15x15 grids with Trap 1 fixed at `(0, 0)` and the walker starting at `(n // 2, n // 2)`.
 
 | Grid Size | Fastest Position (Min Steps) | Slowest Position (Max Steps) | Max Capture Share Position | Cell `(1, 1)` Share |
 | :--- | :--- | :--- | :--- | :--- |
-| 5x5 | `(2, 3)`: 14.05s (75.6%) | `(0, 1)`: 46.29s (71.5%) | `(1, 1)`: 83.1% (29.39s) | 83.1% (29.39s) |
-| 7x7 | `(3, 4)`: 29.62s (80.7%) | `(0, 1)`: 130.78s (71.6%) | `(2, 3)`: 85.7% (36.38s) | 81.3% (96.50s) |
-| 9x9 | `(4, 5)`: 51.28s (83.4%) | `(0, 1)`: 268.31s (71.7%) | `(3, 4)`: 87.1% (59.97s) | 80.9% (209.80s) |
+| 5x5 | `(2, 3)`: 14.05s (75.6%) | `(0, 1)`: 46.29s (71.5%) | `(1, 1)`: 83.10% (29.39s) | 83.10% |
+| 7x7 | `(3, 4)`: 29.62s (80.7%) | `(0, 1)`: 130.78s (71.6%) | `(2, 3)`: 85.72% (36.38s) | 81.33% |
+| 9x9 | `(4, 5)`: 51.28s (83.4%) | `(0, 1)`: 268.31s (71.7%) | `(3, 4)`: 87.15% (59.97s) | 80.91% |
+| 11x11 | `(5, 6)`: 79.07s (85.1%) | `(0, 1)`: 464.41s (71.7%) | `(4, 5)`: 88.05% (89.65s) | 80.77% |
+| 13x13 | `(6, 7)`: 113.01s (86.3%) | `(0, 1)`: 723.39s (71.7%) | `(5, 6)`: 88.70% (125.45s) | 80.72% |
+| 15x15 | `(7, 8)`: 153.09s (87.2%) | `(0, 1)`: 1048.83s (71.7%) | `(6, 7)`: 89.19% (167.39s) | 80.69% |
+
+### Interior Test: Trap 1 at `(1, 1)` (4 Entry Squares vs. 2)
+
+To test why `(1, 1)` loses its lead after 5x5, `trap_scaling.py` also moves Trap 1 from the corner `(0, 0)` (2 entry squares) to `(1, 1)` (4 entry squares):
+
+| Grid Size | Max Capture Share Position | `(mid - 1, mid)` Share | Diagonal `(2, 2)` Share |
+| :--- | :--- | :--- | :--- |
+| 5x5 | `(1, 2)`: 65.83% | 65.83% | Start |
+| 7x7 | `(2, 3)`: 77.12% | 77.12% | 73.64% |
+| 9x9 | `(3, 4)`: 81.00% | 81.00% | 69.86% |
+| 11x11 | `(4, 5)`: 83.12% | 83.12% | 68.74% |
 
 ### Observation
-Testing larger grids reveals that the `(1, 1)` max-capture result from Experiment 2 is specific to the 5x5 grid. On 5x5, `(1, 1)` sits close to both `(0, 0)` and the center `(2, 2)`. On 7x7 and 9x9 grids, those two roles separate, and placing Trap 2 directly next to the start on the side facing `(0, 0)` (at `(mid - 1, mid)`) beats `(1, 1)` in capture share (85.7% vs 81.3% on 7x7, and 87.1% vs 80.9% on 9x9). Three patterns hold across all tested sizes: the 1-step neighbor away from Trap 1 is always fastest, placing Trap 2 next to `(0, 0)` at `(0, 1)` is always slowest, and all three remaining corners keep an exact 50.0% capture split.
+
+- **Why `(1, 1)` plateaus around ~80.7%:** To hit `(0, 0)`, a walker must step on `(0, 1)` or `(1, 0)` first. From `(0, 1)`, the walker has 3 equal moves: `(0, 0)`, `(1, 1)`, or `(0, 2)`. That local 3-way geometry around the corner never changes as the grid grows, so `(1, 1)` levels off near 80.7%.
+- **Why `(mid - 1, mid)` keeps climbing:** On step 1 from the center, `(mid - 1, mid)` catches 25% of all walks immediately and stays close enough to catch returning walkers. As the grid grows, `(0, 0)` moves further away, so fewer walks survive long enough to reach the corner.
+- **Why 5x5 is the only exception:** On 5x5, `(1, 1)` is only 2 steps from the center `(2, 2)` and borders both entry squares to `(0, 0)`. On 7x7 and larger, those two roles separate.
+- **2-entry vs. 4-entry check:** Moving Trap 1 to `(1, 1)` gives it 4 neighbors instead of 2. Its diagonal neighbor `(2, 2)` can only border 2 of those 4 entrances, so its capture share drops to ~68-69% and `(mid - 1, mid)` wins on every grid size, including 5x5.
