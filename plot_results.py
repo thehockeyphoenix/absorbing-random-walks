@@ -109,3 +109,21 @@ ax2.grid(True, alpha=0.3)
 plt.tight_layout()
 plt.savefig("biased_walk.png", dpi=150)
 plt.close()
+
+sizes = [5, 7, 9, 11, 13, 15]
+choke_11 = [83.10, 81.33, 80.91, 80.77, 80.72, 80.69]
+shield_mid = [82.79, 85.72, 87.15, 88.05, 88.70, 89.19]
+
+plt.figure(figsize=(6, 4))
+plt.plot(sizes, choke_11, marker="o", label="Trap 2 at (1, 1)")
+plt.plot(sizes, shield_mid, marker="s", label="Trap 2 at (mid-1, mid)")
+plt.xticks(sizes, [f"{n}x{n}" for n in sizes])
+plt.xlabel("Grid Size")
+plt.ylabel("Trap 2 Capture Share (%)")
+plt.title("Corner Chokepoint vs. Start-Adjacent Trap")
+plt.ylim(78, 92)
+plt.grid(True, alpha=0.3)
+plt.legend()
+plt.tight_layout()
+plt.savefig("trap_crossover.png", dpi=150)
+plt.close()
