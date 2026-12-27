@@ -1,55 +1,81 @@
-def solve_grid(n, traps, tol=1e-9):
-    E = [[0.0] * n for _ in range(n)]
-    P = [[0.0] * n for _ in range(n)]
-    P[traps[1][0]][traps[1][1]] = 1.0
+def solve_exact(n, trap1, trap2, tol=1e-9):
+    steps = [[0.0] * n for _ in range(n)]
+    prob2 = [[0.0] * n for _ in range(n)]
+    prob2[trap2[0]][trap2[1]] = 1.0
 
     while True:
         max_diff = 0.0
         for r in range(n):
             for c in range(n):
-                if (r, c) in traps:
+                if (r, c) == trap1 or (r, c) == trap2:
                     continue
-                moves = []
-                if r > 0:
-                    moves.append((r - 1, c))
-                if r < n - 1:
-                    moves.append((r + 1, c))
-                if c > 0:
-                    moves.append((r, c - 1))
-                if c < n - 1:
-                    moves.append((r, c + 1))
 
-                k = len(moves)
-                new_e = 1.0 + sum(E[nr][nc] for nr, nc in moves) / k
-                new_p = sum(P[nr][nc] for nr, nc in moves) / k
+                total_s = 0.0
+                total_p = 0.0
+                count = 0
+                for dr, dc in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+                    nr, nc = r + dr, c + dc
+                    if 0 <= nr < n and 0 <= nc < n:
+                        total_s += steps[nr][nc]
+                        total_p += prob2[nr][nc]
+                        count += 1
 
-                max_diff = max(max_diff, abs(new_e - E[r][c]), abs(new_p - P[r][c]))
-                E[r][c] = new_e
-                P[r][c] = new_p
+                new_s = 1.0 + total_s / count
+                new_p = total_p / count
+
+                diff = max(abs(new_s - steps[r][c]), abs(new_p - prob2[r][c]))
+                if diff > max_diff:
+                    max_diff = diff
+
+                steps[r][c] = new_s
+                prob2[r][c] = new_p
 
         if max_diff < tol:
             break
 
     mid = n // 2
-    return E[mid][mid], P[mid][mid] * 100
+    return steps[mid][mid], prob2[mid][mid]
 
-for n in [5, 7, 9]:
+
+def check_grid(n, trap1):
     mid = n // 2
-    results = []
+    start = (mid, mid)
+    best_fast = None
+    best_slow = None
+    best_share = None
+    choke_p = 0.0
+    shield_p = 0.0
+
     for r in range(n):
-        for c in range(n):
-            if (r, c) in [(0, 0), (mid, mid)]:
+        for c in range(r, n):
+            if (r, c) == trap1 or (r, c) == start:
                 continue
-            steps, pct = solve_grid(n, [(0, 0), (r, c)])
-            results.append(((r, c), steps, pct))
+            s, p = solve_exact(n, trap1, (r, c))
 
-    fastest = min(results, key=lambda x: x[1])
-    slowest = max(results, key=lambda x: x[1])
-    max_cap = max(results, key=lambda x: x[2])
-    c11 = next(x for x in results if x[0] == (1, 1))
+            if best_fast is None or s < best_fast[0]:
+                best_fast = (s, (r, c))
+            if best_slow is None or s > best_slow[0]:
+                best_slow = (s, (r, c))
+            if best_share is None or p > best_share[0]:
+                best_share = (p, (r, c))
 
-    print(f"Grid {n}x{n} (Start=({mid}, {mid}), Trap 1=(0, 0)):")
-    print(f"  Fastest:     {fastest[0]} -> {fastest[1]:.2f} steps ({fastest[2]:.1f}%)")
-    print(f"  Slowest:     {slowest[0]} -> {slowest[1]:.2f} steps ({slowest[2]:.1f}%)")
-    print(f"  Max capture: {max_cap[0]} -> {max_cap[1]:.2f} steps ({max_cap[2]:.1f}%)")
-    print(f"  Cell (1, 1): {c11[0]} -> {c11[1]:.2f} steps ({c11[2]:.1f}%)")
+            if (r, c) == (trap1[0] + 1, trap1[1] + 1):
+                choke_p = p
+            if (r, c) == (mid - 1, mid):
+                shield_p = p
+
+    print(
+        f"{n}x{n} | fast: {best_fast[1]} ({best_fast[0]:.2f}s) | "
+        f"slow: {best_slow[1]} ({best_slow[0]:.2f}s) | "
+        f"max share: {best_share[1]} ({best_share[0]*100:.2f}%) | "
+        f"diag: {choke_p*100:.2f}% vs shield: {shield_p*100:.2f}%"
+    )
+
+
+print("Trap 1 at corner (0, 0):")
+for n in [5, 7, 9, 11, 13, 15]:
+    check_grid(n, (0, 0))
+
+print("\nTrap 1 at interior (1, 1):")
+for n in [5, 7, 9, 11]:
+    check_grid(n, (1, 1))
