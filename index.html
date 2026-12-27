@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Absorbing Random Walk Explorer</title>
+  <style>
+    body { font-family: monospace; max-width: 600px; margin: 30px auto; padding: 0 15px; }
+    .controls { margin-bottom: 15px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    #grid { display: grid; gap: 3px; width: fit-content; margin: 15px 0; }
+    .cell {
+      width: 44px; height: 44px; border: 1px solid #888;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; cursor: pointer; user-select: none;
+    }
+    .trap1 { background: #d9534f !important; color: #fff; font-weight: bold; }
+    .trap2 { background: #0275d8 !important; color: #fff; font-weight: bold; }
+    .start { border: 2px solid #000; font-weight: bold; }
+    .walker { outline: 3px solid #f0ad4e; }
+  </style>
+</head>
+<body>
+  <h2>2D Absorbing Random Walk</h2>
+  <div class="controls">
+    <label>Grid:
+      <select id="size">
+        <option value="5">5x5</option>
+        <option value="7" selected>7x7</option>
+        <option value="9">9x9</option>
+        <option value="11">11x11</option>
+      </select>
+    </label>
+    <label>Click places:
+      <select id="mode">
+        <option value="t2">Trap 2 (Blue)</option>
+        <option value="t1">Trap 1 (Red)</option>
+      </select>
+    </label>
+    <button id="walkBtn">Run 1 Walk</button>
+  </div>
+
+  <div id="stats"></div>
+  <div id="grid"></div>
+  <p style="font-size: 12px; color: #555;">Cell numbers show exact % chance of hitting Trap 2 before Trap 1.</p>
+
+  <script>
+    let n = 7, trap1 = [0, 0], trap2 = [2, 3], walker = null, timer = null;
+
+    function solve() {
+      const steps = Array.from({ length: n }, () => Array(n).fill(0));
+      const p2 = Array.from({ length: n }, () => Array(n).fill(0));
+      p2[trap2[0]][trap2[1]] = 1;
+
+      for (let iter = 0; iter < 3000; iter++) {
+        let maxDiff = 0;
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if ((r === trap1[0] && c === trap1[1]) || (r === trap2[0] && c === trap2[1])) continue;
+            let s = 0, p = 0, cnt = 0;
+            for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
+              const nr = r + dr, nc = c + dc;
+              if (nr >= 0 && nr < n && nc >= 0 && nc < n) {
+                s += steps[nr][nc]; p += p2[nr][nc]; cnt++;
+              }
+            }
+            const ns = 1 + s / cnt, np = p / cnt;
+            maxDiff = Math.max(maxDiff, Math.abs(ns - steps[r][c]), Math.abs(np - p2[r][c]));
+            steps[r][c] = ns; p2[r][c] = np;
+          }
+        }
+        if (maxDiff < 1e-7) break;
+      }
+      return { steps, p2 };
+    }
+
+    function render() {
+      const mid = Math.floor(n / 2);
+      const { steps, p2 } = solve();
+      document.getElementById("stats").textContent =
+        `From center (${mid},${mid}): ${steps[mid][mid].toFixed(2)} avg steps | ` +
+        `Trap 2 share: ${(p2[mid][mid] * 100).toFixed(2)}%`;
+
+      const gridEl = document.getElementById("grid");
+      gridEl.style.gridTemplateColumns = `repeat(${n}, 44px)`;
+      gridEl.innerHTML = "";
+
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          const div = document.createElement("div");
+          div.className = "cell";
+          const isT1 = r === trap1[0] && c === trap1[1];
+          const isT2 = r === trap2[0] && c === trap2[1];
+          const isStart = r === mid && c === mid;
+
+          if (isT1) { div.classList.add("trap1"); div.textContent = "T1"; }
+          else if (isT2) { div.classList.add("trap2"); div.textContent = "T2"; }
+          else {
+            const val = p2[r][c];
+            div.style.background = `rgba(2, 117, 216, ${(val * 0.45).toFixed(2)})`;
+            div.textContent = (val * 100).toFixed(0) + "%";
+          }
+          if (isStart) div.classList.add("start");
+          if (walker && walker[0] === r && walker[1] === c) div.classList.add("walker");
+
+          div.onclick = () => {
+            if (isStart) return;
+            const mode = document.getElementById("mode").value;
+            if (mode === "t1" && !isT2) trap1 = [r, c];
+            if (mode === "t2" && !isT1) trap2 = [r, c];
+            walker = null; clearInterval(timer);
+            render();
+          };
+          gridEl.appendChild(div);
+        }
+      }
+    }
+
+    document.getElementById("size").onchange = (e) => {
+      n = parseInt(e.target.value);
+      const mid = Math.floor(n / 2);
+      trap1 = [0, 0]; trap2 = [mid - 1, mid];
+      walker = null; clearInterval(timer);
+      render();
+    };
+
+    document.getElementById("walkBtn").onclick = () => {
+      clearInterval(timer);
+      const mid = Math.floor(n / 2);
+      walker = [mid, mid];
+      render();
+      timer = setInterval(() => {
+        const [r, c] = walker;
+        if ((r === trap1[0] && c === trap1[1]) || (r === trap2[0] && c === trap2[1])) {
+          clearInterval(timer); return;
+        }
+        const nbrs = [];
+        for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < n && nc >= 0 && nc < n) nbrs.push([nr, nc]);
+        }
+        walker = nbrs[Math.floor(Math.random() * nbrs.length)];
+        render();
+      }, 120);
+    };
+
+    render();
+  </script>
+</body>
+</html>
