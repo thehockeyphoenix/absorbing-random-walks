@@ -72,6 +72,32 @@ def check_grid(n, trap1):
     )
 
 
+def check_edge(n):
+    mid = n // 2
+    trap1 = (0, mid)
+    start = (mid, mid)
+    best_share = None
+    below_p = 0.0
+    shield_p = 0.0
+
+    for r in range(n):
+        for c in range(mid, n):
+            if (r, c) == trap1 or (r, c) == start:
+                continue
+            s, p = solve_exact(n, trap1, (r, c))
+            if best_share is None or p > best_share[0]:
+                best_share = (p, (r, c))
+            if (r, c) == (1, mid):
+                below_p = p
+            if (r, c) == (mid - 1, mid):
+                shield_p = p
+
+    print(
+        f"{n}x{n} | max share: {best_share[1]} ({best_share[0]*100:.2f}%) | "
+        f"(1,mid): {below_p*100:.2f}% vs shield: {shield_p*100:.2f}%"
+    )
+
+
 print("Trap 1 at corner (0, 0):")
 for n in [5, 7, 9, 11, 13, 15]:
     check_grid(n, (0, 0))
@@ -79,3 +105,7 @@ for n in [5, 7, 9, 11, 13, 15]:
 print("\nTrap 1 at interior (1, 1):")
 for n in [5, 7, 9, 11]:
     check_grid(n, (1, 1))
+
+print("\nTrap 1 at edge (0, mid):")
+for n in [5, 7, 9, 11]:
+    check_edge(n)
